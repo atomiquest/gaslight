@@ -3642,7 +3642,40 @@ function runTape(dt){
  }finally{mode='replay';match=live;air=liveAir;t=liveT;states=liveStates}
 }
 
+function installFrameMeter(){
+ const badge=document.createElement('div')
+ badge.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;bottom:max(1px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;max-width:99vw;padding:2px 6px;font:700 clamp(10px,2.7vw,13px)/1.2 monospace;color:#fff4db;background:#162e54;border-radius:3px;text-align:center'
+ document.body.append(badge)
+ if(!renderer){badge.textContent='2D fallback · WebGL unavailable · No FPS test';return null}
+ const gl=renderer.getContext(),api=renderer.capabilities.isWebGL2?'WebGL2':'WebGL1'
+ let prev=null,start=null,total=0,frames=0,span=0,recent=0,run=null,size='',lost=false
+ const stop=()=>{prev=null;span=recent=0}
+ const average=()=>frames?(1000*frames/total).toFixed(1)+' avg · '+(total/1000).toFixed(1)+'s':'Start a ride'
+ const write=msg=>{const text=api+' · '+msg;if(badge.textContent!==text)badge.textContent=text}
+ const reset=()=>{stop();frames=total=0;start=null}
+ document.addEventListener('visibilitychange',stop)
+ renderer.domElement.addEventListener('webglcontextlost',()=>{lost=true;reset();write('Context lost')})
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{lost=false;reset();write('Restored')})
+ write('Start a ride')
+ return now=>{
+  if(lost||gl.isContextLost()){stop();write('Context lost');return}
+  if(document.hidden||mode!=='game'||entering||training){
+   if(prev!==null||training||run===null)write(training?'Finish training':average())
+   stop();return
+  }
+  const pixels=gl.drawingBufferWidth+'×'+gl.drawingBufferHeight
+  if(match!==run||size!==pixels){reset();run=match;size=pixels;write(pixels+' · Warming up')}
+  if(start===null)start=now
+  if(now-start<1500||prev===null){if(now-start>=1500)prev=now;return}
+  const dt=now-prev;prev=now
+  if(dt<=0)return
+  total+=dt;span+=dt;frames++;recent++
+  if(span>=1000){write(Math.round(1000*recent/span)+' FPS · '+average());span=recent=0}
+ }
+}
+const frameMeter=new URLSearchParams(location.search).get('fps')==='1'?installFrameMeter():null
 function animate(now){
+ if(frameMeter)frameMeter(now)
  let dt=Math.max(0,Math.min(.25,(now-last)/1000));last=now
  if(mode==='replay'){runTape(dt);requestAnimationFrame(animate);return}
  if(entering)dt=0
