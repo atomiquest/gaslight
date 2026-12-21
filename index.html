@@ -629,6 +629,39 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 #stage #tagline br{display:none}
 }
 @media(orientation:portrait) and (max-height:680px){#stage #tagline{display:none}}
+#desk .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#desk .tabs button{grid-column:span 2;min-width:0}
+#desk .tabs button:nth-child(n+4){grid-column:span 3}
+#desk .personnel{border:1px solid;padding:14px;background:#fff9ed}
+#stage #desk .personnel h2{margin:6px 0 12px}
+#desk .personnel p{margin-bottom:0}
+.stamps,.wardrobe{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.stamps span{border:1px dashed;padding:5px 0;text-align:center;opacity:.53}
+.stamps .inked{border:1px solid #162e54;background:#162e54;color:#fff9ed;opacity:1}
+#desk .wardrobe{grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk .wardrobe button{text-align:left;font-size:13px}
+.wardrobe button span{display:block;width:100%;height:13px;margin-bottom:6px}
+.wardrobe button small{display:block;margin-top:3px}
+#desk .wardrobe button:disabled{opacity:.54}
+#desk .wardrobe button[aria-pressed=true]{border:2px solid #af271b;box-shadow:inset 0 0 0 2px #f4efe2}
+#desk .exercise{display:grid;grid-template-columns:1fr 76px;align-items:center;gap:8px}
+#stage .tag.exec{background:#a62218;color:#fff6e2;border-color:#fff6e2;font-size:min(1.38vw,2.4vh)}
+#stage .tag.exec:after{border-top-color:#a62218}
+#stage[data-mode=game]:is([data-audit=live],[data-audit=watch]) #breeze{background:#ad271c;color:#fff6e2}
+#stage[data-mode=game][data-audit=live] #cabin:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px #9f191969}
+#stage[data-mode=game][data-incident="1"] #cabin{filter:brightness(.21) saturate(.55)}
+#stage[data-mode=game][data-incident="2"] #set{filter:sepia(.4) hue-rotate(25deg)}
+#stage[data-mode=game][data-incident="4"] #pbar{background:#c0391c}
+#stage[data-mode=game][data-incident="5"] #indicator{box-shadow:0 0 0 3px #d5391e}
+@media (orientation:portrait){#stage .tag.exec{font-size:min(2.85vw,1.55vh);white-space:nowrap;padding:.45em .5em}}
+#stage #desk .wardrobe button{display:block;white-space:normal;line-height:1.28;padding:9px;min-height:77px}
+#stage #desk .wardrobe button span{margin-bottom:8px}
+#stage #desk .wardrobe button small{font-size:12px}
+#stage #desk .exercise button{white-space:nowrap;font-size:13px}
+#stage #desk .exercise p{line-height:1.3}
+#stage #desk .tabs button{white-space:nowrap;font-size:clamp(11px,3.3vw,14px)}
+#stage .tag.exec{border-radius:1px}
+#stage[data-audit=watch] .tag.exec{outline:2px solid #ffc159;outline-offset:2px}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -696,9 +729,9 @@ function curve(g,c,points,r){const line=new T.CatmullRomCurve3(points.map(([x,y,
 const white=0xfff8e9,black=0x211727,gold=0xffb534;
 const moods={ // eye scale, brow tilt, brow height, smile, opening, width, head tilt
  idle:[1,.02,.22,.022,.013,.107,0],panic:[1.08,-.42,.236,-.037,.041,.14,.018],suspect:[.68,.42,.18,-.012,.011,.106,.1],disgust:[.58,.31,.173,-.042,.057,.127,-.12],shock:[1.15,-.06,.269,0,.099,.085,-.04],relief:[.24,-.11,.212,.056,.067,.145,.07],cough:[.14,.42,.16,.002,.078,.115,.05]};
-window.makePerson=function(i){
+window.makePerson=function(i,wear){
  // Individual palettes and proportions, indexed by employee rather than seat.
- const [skin,hair,jacket,accent,w,scale]=[
+ let [skin,hair,jacket,accent,w,scale]=[
  [0xf1b792,0x362622,0x1d2940,0xf4f6fb,.384,1],
  [0xf3bd9f,0x562f21,0x8744ad,0xd4a8f3,.324,.94],
  [0x91543b,0x201c1c,0xbbb5a0,0x2a3739,.438,1.052],
@@ -716,6 +749,7 @@ window.makePerson=function(i){
  [0xd69571,0x423634,0x38363a,0x111016,.427,1.008],
  [0xb57451,0x1c191b,0x171820,0x26232a,.407,1.028],
  [0xf0b78c,0x513423,0xb8b8b6,0x4ab275,.321,.866]][i]
+ if(wear){jacket=wear[2];accent=wear[3]}
  const tint=(c,k)=>new T.Color(c).multiplyScalar(k).getHex()
  const stock=i===2||i===5||i===8||i===14,lady=i===1,nose=tint(skin,.74),brow=i===13?0x695048:hair,trim=tint(jacket,.58),pants=[1,2,3,9].includes(i)?0x303443:trim
  const root=group(),hip=group(root,0,.91),body=group(hip),head=group(body,0,1.077,.072),arms=[],legs=[]
@@ -1420,8 +1454,8 @@ const incidents=[
  ['Power outage','Five seconds of darkness',5],
  ['Vent failure','Gas lingers longer',10],
  ['Awkward silence','No music or rumbles',8],
- ['Company lunch','Everyone fills faster',11],
- ['Emergency stop','Hold on! Free sound cover',4]
+ ['Spicy takeaway','Pressure builds 36% faster',11],
+ ['Stuck between floors','Motor off · Pressure still rising',6]
 ]
 function seedR(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
 function today(){return new Date().toISOString().slice(0,10)}
@@ -1447,7 +1481,7 @@ function officeTick(m,h){
   m._emit('notice',0,.2,id)
   if(id===1){m._botTimer=Math.max(m._botTimer,5.25)}
   if(id===3){m._rumble=0;m.nextCover=Math.max(m.nextCover,8.5)}
-  if(id===5){m._rumble=3;m._emit('rumble',0,3)}
+  if(id===5){m._rumble=.85;m._emit('rumble',0,.85);m.nextCover=Math.max(6.2,m.nextCover)}
  }
  
  m.friendly=Math.max(0,m.friendly-h)
@@ -1457,7 +1491,12 @@ function officeTick(m,h){
   if(m.guest===3)i=m.seat===m.target?-1:m.seat
   if(i>0&&m.inc!==1&&m.inc!==3){m.helper=i;m.friendly=1.85;m._emit('cough',i,1.85,1)}
  }
- m.mult=(m.inc===0?2:m.inc===3?1.32:1)*m.witness
+ const cycle=m.time%12,span=m.audit?6:4
+ const stream=m.boss===1||m.boss===3
+ m.live=stream&&cycle>=6&&cycle<6+span&&m.inc!==1
+ m.streamLeft=6+span-cycle;m.streamSoon=stream&&cycle>=4&&cycle<6?6-cycle:0
+ m.watch=(m.boss===2||m.boss===3)&&m.suspicion>=(m.audit?.25:.4)&&m.inc!==1
+ m.mult=(m.inc===0?2:m.inc===3?1.32:1)*m.witness*(m.live?2:1)*(m.watch?1.45:1)
 }
 
 /* Gaslight — round logic, independent of graphics and the audio clock. */
@@ -1527,8 +1566,9 @@ function officeTick(m,h){
       } else {
         if(this.pass){this.pass=false;this._say('Scapegoat took the blame.');this._focus=this.target;this.target=-1;this.windowTime=0;return false}
         this.cause='False accusations';this.wrong++;this.chain=0;this._emit("wrong",i);
-        this.suspicion=unit(this.suspicion+(this.guest===0?.32:.16));this.ever=true;
-        this._say('It was '+this.names[this.target]+(this.guest===0?'!  +32 suspicion':'!  +16 suspicion'),i);
+        const fine=this.boss===0&&this.audit?.4:this.boss===0||this.boss===3||this.guest===0?.32:.16
+        this.suspicion=unit(this.suspicion+fine);this.ever=true;
+        this._say('It was '+this.names[this.target]+'!  +'+Math.round(fine*100)+' suspicion',i);
       }
       this.target=-1;
       this.windowTime=0;
@@ -1772,9 +1812,15 @@ const idleSheet=new Image();if(!renderer)idleSheet.src='data:image/webp;base64,U
 const moods=['idle','panic','suspect','disgust','relief','shock','cough']
 const pool=new Map()
 let roster=officeDraw(),cast=[]
+let wearing=0
 function assign(){
  scene.remove(...cast)
- cast=roster.ids.map(id=>{
+ cast=roster.ids.map((id,i)=>{
+   if(i===0&&wearing&&renderer){
+    const key=id+100*wearing
+    if(!pool.has(key))pool.set(key,makePerson(id,ladder[wearing]))
+    return pool.get(key)
+   }
    if(!pool.has(id))pool.set(id,renderer?makePerson(id):new T.Group())
    return pool.get(id)
  })
@@ -1833,14 +1879,15 @@ function draw(){
  ctx.rotate(cast[i].rotation.z)
  const extra=mode==='home'&&states[i].frame>=0&&idleSheet.naturalWidth
  const bit=poses.indexOf(states[i].bit)
- if(mode==='game'&&m!==6&&bit>=0&&sheets.naturalWidth)ctx.drawImage(sheets,roster.ids[i]*256,320*bit,256,320,-H*.4,-H+.006*H,H*.8,H)
- else ctx.drawImage(extra?idleSheet:sheet,a*roster.ids[i],b*(extra?states[i].frame:m),a,b,-H*.3,-H+.006*H,.6*H,H)
+ if(mode==='game'&&m!==6&&bit>=0&&sheets.naturalWidth)personFrame(ctx,i,sheets,roster.ids[i]*256,320*bit,256,320,-H*.4,-H+.006*H,H*.8,H)
+ else personFrame(ctx,i,extra?idleSheet:sheet,a*roster.ids[i],b*(extra?states[i].frame:m),a,b,-H*.3,-H+.006*H,.6*H,H)
  ctx.restore()
  }
  }
 }
 function beginSound(){sfx.init();sfx.mute(muted)}
 function setMode(m){
+ stage.dataset.audit=''
  if(m!=='game')settle()
  if(m!=='game')stage.dataset.incident=-1;queued=false;mode=m;stage.dataset.mode=m;held=false;pointer=null;$('modal').hidden=!['help','pause','end','benefit'].includes(m)
  $('release').classList.remove('pressed');set('releaseLabel','RELEASE GAS')
@@ -1854,7 +1901,8 @@ function put(k,v){try{localStorage.setItem('gl2-'+k,v)}catch{}}
 gameMusic=get('music','1')==='1'
 let lobby=new LobbyScene(),audioUnlocked=false
 let chapter=Math.min(10,Math.max(1,parseInt(get('checkpoint',1),10)||1))
-const baseFloor=()=>hard?45:(chapter-1)*5
+let examFloor=null
+const baseFloor=()=>examFloor??(hard?45:(chapter-1)*5)
 function updatePoster(){
  set('personal','Personal best  ·  '+Number(get('classic-score',0)).toLocaleString('en-US')+' pts')
  set('route','Level '+chapter+' / 10   ·   '+(baseFloor()||'Lobby')+' → '+(baseFloor()+5))
@@ -1921,8 +1969,9 @@ function sumStats(m){
 function startLeg(){
  const rng=hard?dailyR(date):Math.random
  if(hard){roster=officeDraw([],rng);assign()}
- match=new Match(rng,false,roster.names,hard?5:chapter)
+ match=new Match(rng,false,roster.names,hard?5:demoBoss!=null?demoBoss*2+2:chapter)
  plan(match,trial||(hard?[]:perks),shuffleSix(rng).slice(0,2));notice=-1
+ board(match,rng);if(match.boss!=null)return
  const guest=trial?demoGuest:!hard&&chapter>1&&rng()<.33?Math.floor(rng()*4):null
  enroll(match,guest,rng)
 }
@@ -1930,7 +1979,7 @@ function perksMenu(done){
  const pool=offer(perks,baseFloor())
  if(!pool.length){done();return}
  setMode('benefit');sfx.music(false)
- $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>FLOOR '+baseFloor()+'</em></div><div class="subject">EMPLOYEE BENEFITS</div><h2>Pick a perk</h2><p>Yours until the penthouse.</p>'+pool.map(n=>cardHTML(n)).join('')
+ $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>FLOOR '+baseFloor()+'</em></div><div class="subject">EMPLOYEE BENEFITS</div><h2>Pick a perk</h2><p>'+(reviewNote||'Yours until the penthouse.')+'</p>'+pool.map(n=>cardHTML(n)).join('')
  $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
   if(mode!=='benefit')return
   perks.push(+b.dataset.p);put('benefits',JSON.stringify(perks));put('pending','0');sfx.perk(+b.dataset.p);done()
@@ -1940,12 +1989,14 @@ function animateOffice(i,st,g){
  const m=match,p=m.people[i],b=pos[i],k=p.trait?.[3],u=m.time
  let bit='',avoid=0
  if(i!==m.target&&(!i?m.people[0].mood==='idle':true)){
-  if(i===m.helper&&m.friendly>1)st={...st,mood:'cough'};else if(i===3&&!reduced&&(m.suspicion>.53||air.risk>.45)&&u%3.1<1.32){bit='press';st={...st,pressing:true}}
+  if(i===m.seat&&m.boss!=null&&(m.watch||m.live)){st={...st,look:Math.sign(pos[0].x-b.x),attend:1,mood:m.live?'shock':'suspect',watch:m.live?1:0}}
+  else if(i===m.helper&&m.friendly>1)st={...st,mood:'cough'};else if(i===3&&!reduced&&(m.suspicion>.53||air.risk>.45)&&u%3.1<1.32){bit='press';st={...st,pressing:true}}
   else if(i&&m.target<1&&m._reaction<=0&&air.risk>.22&&air.smell[i]<.045){
    const peer=(i%5)+1;bit=u%2.2<1.1?'stare':'nose'
    st={...st,exchange:Math.sign(pos[peer].x-b.x)}
   }
   else if(m.inc===5&&u-m.incStart<1.6)bit='flinch'
+  else if(i&&m.inc===4&&u-m.incStart<1.8)bit=i%2?'nose':'tie'
     else if(m._reaction&&i!==m._focus&&i>0)bit=b.x>pos[m._focus].x?'left':'right'
   else if(i&&m.target>0){
     if(k==='blame'){const dev=m.names.indexOf('Dev');bit=b.x>pos[dev>0&&dev!==i?dev:m.target].x?'left':'right'}
@@ -1978,8 +2029,9 @@ function animateOffice(i,st,g){
  return {...st,sway:sway-avoid*.047}
 }
 function notices(m){
+ bossHud(m)
  if(m.inc!==notice){
-  if(m.inc===3||notice===3)sfx.music(gameMusic&&m.inc!==3)
+  if(notice===5&&m.inc!==5)sfx.machinery('start');if(m.inc===3||notice===3)sfx.music(gameMusic&&m.inc!==3)
   notice=m.inc;stage.dataset.incident=m.inc
  }
  if(m.guest!=null&&m.time<3.6&&!m.cover)set('tip',guests[m.guest][0]+' · '+guests[m.guest][2])
@@ -2247,6 +2299,96 @@ let bestStop=Math.max(Number(get('highest',0)),baseFloor(),read('badges',[]).inc
 let theme=+get('lift',0),demoLift=null,demoGuest=null,cachedRoom=''
 if(!(locks[theme]<=bestStop))theme=0
 put('highest',bestStop)
+const ladder=[
+ ['Unpaid Intern','Office standard',0,0],
+ ['Associate','Harbor blue',0x245276,0xffbb60],
+ ['Manager','Burgundy',0x842737,0xf1d590],
+ ['Director','Bottle green',0x174c3e,0xeca14a],
+ ['Vice President','Ivory',0xe8ceb1,0x452833],
+ ['CEO','Midnight',0x161b2a,0xe1aa47]
+]
+const executives=[
+ ['HR Director','False accusations cost double. Only tap a coworker you saw lean.','Wrong call costs 2×'],
+ ['Influencer','Goes live every 12 seconds. Cover the sound during a broadcast.','Live means 2× noise'],
+ ['Security Guard','Watches you at 40% suspicion. Clear the air and catch a culprit to shake him.','Watched at 40%'],
+ ['Chairman','Double blame penalties, live broadcasts and surveillance in the same ride.','All three rules']
+]
+const crises=[['Power outage','The lights go out. Accusations wait until power returns.'],['Vent failure','Clouds linger. Wait for fresh air before releasing more.'],['Awkward silence','No music or rumbles. Your cough still works.'],['Spicy takeaway','Everyone fills faster. Use short bursts.'],['Stuck between floors','The motor stops for six seconds. Pressure keeps building.']]
+let demoBoss=null,demoCrisis=null,reviewNote='',newSeat=null
+const rankAt=f=>Math.min(5,Math.floor(f/10))
+const gradeNow=()=>rankAt(bestStop)
+let suit=Math.max(0,Math.min(gradeNow(),parseInt(get('suit',0))||0))
+function recordReview(m){
+ if(hard||trial||training||m.reviewFiled)return
+ m.reviewFiled=true
+ const floor=chapter*5,prior=gradeNow(),up=m.win&&rankAt(floor)>prior
+ const remark=!m.win?'Your badge still works. We checked.':m.innocent?'Strong delegation. Weak evidence.':m.blasts?'Shows initiative under pressure.':m.correct>=2?'Excellent at identifying other people’s problems.':m.suspicion<.1?'So discreet we checked payroll.':'Meets minimum air quality standards.'
+ reviewNote=(up?'Promoted to '+ladder[rankAt(floor)][0]+'! ':'')+remark
+ const rows=read('reviews',[])
+ rows.unshift([m.win?floor:baseFloor()+positionAt(m.time).level,m.win,reviewNote,Math.round(m.suspicion*100),m.correct,m.innocent||0])
+ put('reviews',JSON.stringify(rows.slice(0,5)))
+}
+function careerPage(){
+ const n=gradeNow()
+ return '<div class="personnel"><small>PERSONNEL FILE &nbsp; / &nbsp; '+String(n+1).padStart(2,'0')+' OF 06</small><h2>'+ladder[n][0]+'</h2><div class="stamps">'+ladder.map((r,i)=>'<span class="'+(i<=n?'inked':'')+'">'+(i?i*10:'L')+'</span>').join('')+'</div><p>'+(n<5?'Clear floor '+(n+1)*10+' for '+ladder[n+1][0]+'.':'Penthouse clearance granted.')+'</p></div><h3>Wardrobe</h3><p>Choose your work outfit.</p><div class="wardrobe">'+ladder.map(([rank,name,c],i)=>'<button data-wear="'+i+'" aria-pressed="'+(suit===i)+'" '+(n<i?'disabled':'')+'><span style="background:'+(i?'#'+c.toString(16):'linear-gradient(120deg,#bb9b64,#30354a)')+'"></span>'+name+'<small>'+(i>n?'Floor '+10*i:suit===i?'Wearing':'Wear')+'</small></button>').join('')+'</div><h3>Performance reviews</h3>'+ (read('reviews',[]).map(([floor,win,line,risk,hits,inn])=>'<div class="file"><b>'+(floor?'Floor '+floor:'Lobby')+' / '+(win?'Passed':'Flagged')+'</b><p>'+line+'</p><small>'+risk+'% suspicion · '+hits+' caught · '+inn+' framed</small></div>').join('')||'<p>Finish a campaign ride for your first review. Trials and daily rides stay off your record.</p>')
+}
+function briefing(){
+ const entries=executives.map(([name,desc],i)=>[name,desc,[10,20,30,50][i]])
+ entries.splice(3,0,['Final audit','A previous boss returns with stricter rules.',40])
+ return '<p>Try any encounter. These 45-second rides leave your career and saved game untouched.</p><h3>Executive rides</h3>'+entries.concat(crises).map(([name,desc,floor],i)=>(i===5?'<h3>Elevator disasters</h3>':'')+'<div class="file exercise"><div><b>'+(floor?floor+' / ':'')+name+'</b><p>'+desc+'</p></div><button data-drill="'+i+'">Try →</button></div>').join('')
+}
+function board(m,rng){
+ const dest=trial?demoBoss:!hard&&chapter%2===0?chapter/2-1:null
+ if(dest!=null){
+  m.audit=dest===3;m.boss=m.audit?Math.floor(rng()*3):dest===4?3:dest
+  m.seat=newSeat||1+Math.floor(rng()*5)
+  m.badge=executives[m.boss][0]
+ }
+ newSeat=null
+ if(hard)return
+ if(demoCrisis!=null)m.schedule=[[3,demoCrisis]]
+ else m.schedule=shuffleSix(rng,5).slice(0,2).map((id,j)=>[8+j*19,id+1])
+ m.stall=m.schedule.find(a=>a[1]===5)?.[0]
+ 
+}
+function bossHud(m){
+ const active=m.boss!=null
+ const status=!active?'':m.live?'live':m.watch?'watch':'audit'
+ if(stage.dataset.audit!==status)stage.dataset.audit=status
+ if(!active)return
+ const quiet=m.inc<0&&!m.cover
+ if(quiet&&m.time<4.2)set('tip',m.audit?['Wrong call costs 40%','Six seconds live','Watched at 25%'][m.boss]:executives[m.boss][2])
+ if(m.live||m.watch){
+  const msg=m.live?'● LIVE '+Math.ceil(m.streamLeft)+'s':'Under watch'
+  set('breeze',msg)
+  if(quiet&&m.time>=4.2&&m.pressure<.82)set('tip',m.live?'Live · Cover your noise':'Watched · Catch a culprit')
+ }else if(m.streamSoon&&quiet&&m.pressure<.82)set('tip','Going live in '+Math.ceil(m.streamSoon)+'s')
+}
+// Recolour the suit fabric in the cached low-power sprites, retaining shirt, skin and shading.
+const uniforms=new Map()
+function personFrame(ctx,i,atlas,x,y,w,h,...dest){
+ if(i||!wearing){ctx.drawImage(atlas,x,y,w,h,...dest);return}
+ const id=roster.ids[0],key=[id,wearing,atlas===sheets?1:atlas===idleSheet?2:atlas===walkSheet?3:0,y].join('/')
+ let out=uniforms.get(key)
+ if(!out){
+  if(uniforms.size>48)uniforms.clear()
+  out=document.createElement('canvas');out.width=w;out.height=h
+  const p=out.getContext('2d');p.drawImage(atlas,x,y,w,h,0,0,w,h)
+  const data=p.getImageData(0,0,w,h),a=data.data,code=ladder[wearing][2],rgb=[code>>16,(code>>8)&255,code&255]
+  const basic=[34,77,164,203,87,68,58,40,36,68,47,50,53,56,48,38,151][id]
+  for(let row=Math.floor(.315*h);row<h*.91;row++)for(let col=0;col<w;col++){
+   let k=(row*w+col)*4;if(a[k+3]<25)continue
+   const r=a[k],g=a[k+1],b=a[k+2],avg=(r+g+b)/3
+   if(avg>231||avg<15||r>g*1.27&&g>b*1.12&&r>115||r>210&&g>203&&b>187&&Math.abs(col-w/2)<w*.1)continue
+   if(row>h*.64&&[2,3,9].includes(id))continue
+   const level=Math.min(1.48,.21+.79*avg/basic)
+   for(let j=0;j<3;j++)a[k+j]=Math.min(255,rgb[j]*level*.93+a[k+j]*.07)
+  }
+  p.putImageData(data,0,0);uniforms.set(key,out)
+ }
+ ctx.drawImage(out,...dest)
+}
+
 function paintRoom(){
  const id=demoLift??theme,key=[id,vertical,mode==='home'].join('/')
  if(key===cachedRoom)return
@@ -2273,13 +2415,20 @@ function advanceLift(floor){
 const thumb=lifts.map((n,i)=>i?cabinArt(i,480,246):getComputedStyle($('set')).backgroundImage.split('url("').pop().split('")')[0])
 function staffPage(tab=0){
  const badges=read('badges',[])
- let nav='<div class="inline">'+['Elevators','Guests','Awards'].map((x,i)=>'<button data-tab="'+i+'" class="'+(i===tab?'active':'')+'">'+x+'</button>').join('')+'</div>'
- const items=tab===0?'<p>Clear floors to unlock new elevators. Try a locked one for 45 seconds without changing your save.</p><div class="cabgrid">'+lifts.map((name,i)=>'<button data-lift="'+i+'" aria-pressed="'+(i===theme)+'"><img alt="" src="'+thumb[i]+'">'+name+'<small>'+(theme===i?'✓ In service':locks[i]<=bestStop?'Select →':'Try · Unlock at '+locks[i])+'</small></button>').join('')+'</div>':
+ let nav='<div class="inline tabs">'+['Elevators','Guests','Awards','Career','Encounters'].map((x,i)=>'<button data-tab="'+i+'" class="'+(i===tab?'active':'')+'">'+x+'</button>').join('')+'</div>'
+ const items=tab===3?careerPage():tab===4?briefing():tab===0?'<p>Clear floors to unlock new elevators. Try a locked one for 45 seconds without changing your save.</p><div class="cabgrid">'+lifts.map((name,i)=>'<button data-lift="'+i+'" aria-pressed="'+(i===theme)+'"><img alt="" src="'+thumb[i]+'">'+name+'<small>'+(theme===i?'✓ In service':locks[i]<=bestStop?'Select →':'Try · Unlock at '+locks[i])+'</small></button>').join('')+'</div>':
  tab===1?'<p>Special guests can board after floor 5. Try one for 45 seconds without affecting your ride.</p>'+guests.map(([title,desc],i)=>'<div class="file"><b>'+title+'</b><p>'+desc+'</p><button data-guest="'+i+'">Try ride →</button></div>').join(''):
  '<p>'+badges.length+' of '+awards.length+' earned on this device</p>'+awards.map(([name,desc],i)=>'<div class="file '+(badges.includes(i)?'earned':'')+'"><b>'+(badges.includes(i)?'★ ':'')+name+'</b><p>'+desc+'</p></div>').join('')
  showDesk('Staff desk',nav+items)
  desk.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>staffPage(+b.dataset.tab))
- function sample(l,g){demoLift=l;demoGuest=g;hard=false;trial=[];desk.close();run(false)}
+ desk.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{
+ const id=+b.dataset.wear;if(id>gradeNow())return
+ const y=desk.scrollTop;suit=wearing=id;put('suit',id);assign();layout();staffPage(3);desk.scrollTop=y;sfx.click()
+})
+desk.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{
+ const i=+b.dataset.drill;demoBoss=i<5?i:null;demoCrisis=i>=5?i-4:null;sample(null,null)
+})
+function sample(l,g){demoLift=l;demoGuest=g;hard=false;trial=[];desk.close();run(false)}
  desk.querySelectorAll('[data-guest]').forEach(b=>b.onclick=()=>sample(null,+b.dataset.guest))
  desk.querySelectorAll('[data-lift]').forEach(b=>b.onclick=()=>{
   const id=+b.dataset.lift
@@ -2288,7 +2437,7 @@ function staffPage(tab=0){
  })
 }
 $('staffHub').onclick=()=>{if(!entering)staffPage()}
-function trialName(){return demoGuest!=null?guests[demoGuest][0]:demoLift!=null?lifts[demoLift]:trial.map(i=>benefits[i][0]).join(' / ')}
+function trialName(){return demoBoss!=null?(demoBoss===3?"Final audit":executives[demoBoss===4?3:demoBoss][0]):demoCrisis!=null?crises[demoCrisis-1][0]: demoGuest!=null?guests[demoGuest][0]:demoLift!=null?lifts[demoLift]:trial.map(i=>benefits[i][0]).join(' / ')}
 
 function showDesk(title,html){
  desk.innerHTML='<div class="topline"><b>Gaslight<span>.</span></b><button id="closeDesk" aria-label="Close">×</button></div><h2>'+title+'</h2>'+html
@@ -2373,7 +2522,7 @@ function clearActors(){
 }
 function stopAtOffice(){ventStored()
  const pickup=officeStop(roster,ages)
- const fresh=award(match,sumStats(match)),opened=advanceLift(chapter*5)
+ newSeat=pickup.slots[0];recordReview(match);const fresh=award(match,sumStats(match)),opened=advanceLift(chapter*5)
  totals=sumStats(match);put('stats',JSON.stringify(totals));put('pending','1')
  bank+=Math.round(match.points)
  put('checkpoint',chapter+1);put('saved-points',bank)
@@ -2383,7 +2532,7 @@ function stopAtOffice(){ventStored()
  $('scene').style.transform='';$('mist').replaceChildren();ink.clearRect(0,0,w,h)
  tags.forEach(e=>e.hidden=true)
  set('stopFloor','Floor '+chapter*5)
- set('stopInfo',opened|| (fresh.length?'★ '+fresh[0]:bank.toLocaleString('en-US')+' pts  ·  Next stop '+(chapter+1)*5))
+ set('stopInfo',match.boss!=null?match.badge+' cleared':opened|| (fresh.length?'★ '+fresh[0]:bank.toLocaleString('en-US')+' pts  ·  Next stop '+(chapter+1)*5))
 }
 function changePassengers(dt){
  const tr=transfer, n=tr.slots.length,prev=tr.time
@@ -2435,7 +2584,7 @@ function drawStop(paths){
   if(p.clip){ctx.beginPath();ctx.rect(w/2-p.clip,0,2*p.clip,h);ctx.clip()}
   ctx.translate(p.x,p.y-p.bounce)
   if(side&&p.yaw<0)ctx.scale(-1,1)
-  ctx.drawImage(atlas,roster.ids[i]*dx,row*dy,dx,dy,-.3*H,-.994*H,.6*H,H)
+  personFrame(ctx,i,atlas,roster.ids[i]*dx,row*dy,dx,dy,-.3*H,-.994*H,.6*H,H)
   ctx.restore()
  }
 }
@@ -2443,8 +2592,10 @@ function drawStop(paths){
 // Trapezoidal velocity, with a two-second start and stop.
 let lastLevel=-1,lastSpeed=-1,arrival=0
 function positionAt(s){
+ const stop=match?.stall
+ if(stop!=null&&s>stop)s=stop+Math.max(0,s-stop-6)*(LEG_SECONDS-stop)/(LEG_SECONDS-stop-6)
  const distance=s<2?s*s/4:s>TRAVEL?TRAVEL-(LEG_SECONDS-s)**2/4:s-1
- const speed=Math.max(0,Math.min(1,s/2,(LEG_SECONDS-s)/2))
+ const speed=match.inc===5?0:Math.max(0,Math.min(1,s/2,(LEG_SECONDS-s)/2))
  return {level:s>=LEG_SECONDS?5:Math.min(4,Math.floor(distance*5/TRAVEL)),speed,distance}
 }
 function moveLift(){
@@ -2500,16 +2651,16 @@ function doors(fn){
 }
 function run(trainingMode){
  doors(()=>{
- training=trainingMode;ages=[];reset()
+ training=trainingMode;ages=[];examFloor=demoBoss==null?null:demoBoss*10+5;reset()
  beginSound();sfx.music(gameMusic);sfx.ding()
  if(!hard){roster=officeDraw(roster.ids);assign()}if(training)match=new Match(Math.random,false,roster.names,1);else startLeg();expires=0;$('feedback').textContent='';$('mist').replaceChildren()
  if(training){match._botTimer=999;match.nextCover=999;match.pressure=.69}
  setMode('game');last=performance.now();hud()
  })
 }
-function practice(){demoLift=demoGuest=null;trial=null;hard=false;run(true)}
+function practice(){examFloor=null;demoBoss=demoCrisis=demoLift=demoGuest=null;trial=null;hard=false;run(true)}
 function start(){if(!hard&&chapter>1&&get('pending','0')==='1'){training=false;perksMenu(()=>run(false))}else run(false)}
-function home(){demoLift=demoGuest=null;if(trial){trial=null;match.win=false}if(mode==='end'&&!hard&&!training&&match.win)chapter=chapter===10?1:chapter+1;sfx.music(false);training=false;reset();hard=false;setMode('home');lobby=new LobbyScene();updatePoster();lobbyMusic()}
+function home(){examFloor=null;demoBoss=demoCrisis=demoLift=demoGuest=null;if(trial){trial=null;match.win=false}if(mode==='end'&&!hard&&!training&&match.win)chapter=chapter===10?1:chapter+1;sfx.music(false);training=false;reset();hard=false;setMode('home');lobby=new LobbyScene();updatePoster();lobbyMusic()}
 function dialog(m,title,body,action,cb,other='Back to lobby'){
  setMode(m)
  $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>'+(m==='pause'?'ON HOLD':training?'TRAINED':match.win?'CLEARED':'FLAGGED')+'</em></div><div class="subject">HR  /  '+(training?'STAFF TRAINING':m==='pause'?'RIDE IN PROGRESS':'INCIDENT REPORT')+'</div><h2>'+title+'</h2>'+body+'<button class="primary" id="ok">'+action+'</button><button id="back">'+other+'</button>'
@@ -2529,8 +2680,8 @@ function nextRide(){
  start()
 }
 function end(){
- if(trial){if(match.win)ventStored();sfx.music(false);dialog('end',match.win?'Trial complete':'Busted!','<p>'+trialName()+'</p><p>Trial scores and progress are not saved.</p>',demoLift!=null||demoGuest!=null?'Staff desk':'Try other perks',()=>{const tab=demoGuest!=null?1:demoLift!=null?0:-1;home();tab<0?files():staffPage(tab)});return}
- let m=match;sfx.music(false);sfx.win(m.win)
+ if(trial){if(match.win)ventStored();sfx.music(false);dialog('end',match.win?'Trial complete':'Busted!','<p>'+trialName()+'</p><p>Trial scores and progress are not saved.</p>',!trial.length?'Staff desk':'Try other perks',()=>{const tab=demoBoss!=null||demoCrisis!=null?4:demoGuest!=null?1:demoLift!=null?0:-1;home();tab<0?files():staffPage(tab)});return}
+ let m=match;recordReview(m);sfx.music(false);sfx.win(m.win)
  let mark=m.win&&m.suspicion<.25?'Nobody noticed!':m.win?'Got away with it!':'Busted!'
  let pts=Math.round(m.points)+(hard||trial?0:bank),key=hard?'daily-'+date:'classic-score',record=pts>Number(get(key,0))
  if(record)put(key,pts)
@@ -2540,8 +2691,8 @@ function end(){
  const stop=baseFloor()+positionAt(m.time).level
  lastResult={...stats,employee:m.names[0],cause:m.cause||'Air quality violations',floor:stop,name:alias(),daily:hard,date:hard?date:today(),win:m.win,points:pts}
  const rank=(hard?'DAILY':'LEVEL '+chapter+' / 10')+' · '+(stop?'FLOOR '+stop:'LOBBY')
- const report=m.win?'You reached the penthouse.':m.blasts?'Use short bursts before pressure fills.':'Release during rumbles to stay quiet.'
- dialog('end',mark,'<div class="rank">'+(record?'NEW BEST  •  ':'')+rank+'</div><div class="large">'+pts+' pts</div><div class="summary"><span><b>'+m.correct+'</b>Caught</span><span><b>×'+m.longest+'</b>Best streak</span><span><b>'+Math.round(m.suspicion*100)+'%</b>Suspicion</span></div><p>'+(fresh.length?'★ '+fresh.join(' · '):report)+'</p><div class="mix"><button id="hr">'+(m.win?'HR report':'Termination letter')+' ↗</button>'+(hard?'<button id="scores">Leaderboard</button>':'')+'</div>',m.win?'RIDE AGAIN':'RETRY',nextRide);$('hr').onclick=reportView;if(hard)$('scores').onclick=()=>dayboard(date)
+ const report=!hard?reviewNote:m.win?'You reached the penthouse.':m.blasts?'Use short bursts before pressure fills.':'Release during rumbles to stay quiet.'
+ dialog('end',mark,'<div class="rank">'+(record?'NEW BEST  •  ':'')+rank+'</div><div class="large">'+pts+' pts</div><div class="summary"><span><b>'+m.correct+'</b>Caught</span><span><b>×'+m.longest+'</b>Best streak</span><span><b>'+Math.round(m.suspicion*100)+'%</b>Suspicion</span></div><p>'+(fresh.length?'★ '+fresh[0]+' · '+report:report)+'</p><div class="mix"><button id="hr">'+(m.win?'HR report':'Termination letter')+' ↗</button>'+(hard?'<button id="scores">Leaderboard</button>':'')+'</div>',m.win?'RIDE AGAIN':'RETRY',nextRide);$('hr').onclick=reportView;if(hard)$('scores').onclick=()=>dayboard(date)
 }
 function call(i){
  if(!i||match.target<1||match.inc===1)return
@@ -2672,7 +2823,7 @@ function animate(now){
  let prev=match.pressure
  const vent=match.perks.includes(5)
  let scent=air.step(sim,(match.inc===2?.06:1)*(vent?2:1))*(vent?.5:1)*(match.inc===2?1.4:1)
- if(scent>0)match.cause='Air quality violations';match.suspicion=Math.min(1,match.suspicion+exposure(match,scent)*(match.guest===0?2:1))
+ if(scent>0)match.cause='Air quality violations';match.suspicion=Math.min(1,match.suspicion+exposure(match,scent)*(match.guest===0?2:match.watch?1.7:1))
  if(match.suspicion>=1)match._finish();match.step(sim,held||queued);if(match.suspicion>0)match.ever=true;moveLift()
  if(prev<.87&&match.pressure>=.87&&match.time>=slowWarn){slow=.72;slowWarn=match.time+6;sfx.cue('warn')}
  }
@@ -2695,13 +2846,13 @@ function animate(now){
  g.rotation.z+=((mode==="home"&&!reduced?(st.lean||0):tell?(pos[i].x>w*.5?1:-1)*(.068+(reduced?0:.03*Math.sin(6*t))):0)+(st.sway||0)-g.rotation.z)*.24
  states[i]=st;if(renderer)g.act(t,st)
  let tag=tags[i];tag.hidden=mode!=='game'||(i>0&&match.target<1&&match.seat!==i)
- if(!tag.hidden){let name=i?(i===match.seat&&match.target<1?guests[match.guest][0]:match.people[i].name):match.noise>.17?(match.cover?'COVERED':match.noise>.78?'BLAST!':match.noise>.5?'LOUD!':'PFFT'):'YOU';if(tag.textContent!==name)tag.textContent=name;tag.className=i&&match.seat===i?'tag bot vip':i?(training&&lesson===3&&match.target===i?'tag bot hint':'tag bot'):'tag'+(match.noise>.5&&!match.cover?' danger':'')}
+ if(!tag.hidden){let name=i?(i===match.seat&&match.target<1?(match.badge||guests[match.guest][0]):match.people[i].name):match.noise>.17?(match.cover?'COVERED':match.noise>.78?'BLAST!':match.noise>.5?'LOUD!':'PFFT'):'YOU';if(tag.textContent!==name)tag.textContent=name;tag.className=i&&match.seat===i?(match.badge?'tag bot exec':'tag bot vip'):i?(training&&lesson===3&&match.target===i?'tag bot hint':'tag bot'):'tag'+(match.noise>.5&&!match.cover?' danger':'')}
  })
  draw();airFrame()
  }
  requestAnimationFrame(animate)
 }
-layout();if(location.hash.startsWith('#hr='))importScore(location.hash);requestAnimationFrame(animate)
+wearing=suit;if(wearing)assign();layout();if(location.hash.startsWith('#hr='))importScore(location.hash);requestAnimationFrame(animate)
 })()
 </script></body></html>
 
