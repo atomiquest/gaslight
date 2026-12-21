@@ -541,6 +541,19 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 #stage #panel .perk b{display:inline;width:auto;height:auto;margin:0;background:none;color:inherit}
 @media(orientation:portrait){#stage #daily{width:clamp(44px,17vw,80px);height:44px;padding:0;font-size:0}#stage #daily::after{content:"Daily";font-size:clamp(12px,3vw,16px)}}
 @media(orientation:portrait){#stage[data-mode=game][data-guide=release] #release::after{left:15%;width:min(10vw,44px)}}
+#readouts{display:contents}
+@media (orientation:portrait){
+ #stage{--hud-top:max(1.6%,env(safe-area-inset-top));--btn:min(11vw,44px);--band:clamp(34px,10vw,52px)}
+ #stage nav,#stage header{top:var(--hud-top)}
+ #stage header{height:var(--btn);width:calc(96% - 2 * var(--btn));font-size:min(2.68vw,14px);gap:.32em}
+ #stage header .meter{flex:1;min-width:0;font-size:min(2.62vw,13px)}
+ #stage #indicator{min-width:4.7em;padding:.24em .25em}
+ #stage #readouts{display:grid;position:absolute;top:calc(var(--hud-top) + var(--btn) + 5px);left:1%;right:1%;height:var(--band);grid-template-columns:22fr 52fr 24fr;gap:4px;align-items:center}
+ #stage #points,#stage #tip,#stage #breeze{position:static;transform:none;width:100%;max-width:none;min-width:0;white-space:normal;text-align:center;padding:.34em .2em;font-size:min(2.95vw,14px);line-height:1.13;overflow-wrap:anywhere;text-wrap:balance}
+ #stage #tip{grid-area:1/2}
+ #stage #breeze{grid-area:1/3}
+ #stage #feedback{max-width:94vw;white-space:normal}
+}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -566,8 +579,8 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 </section>
 <nav><button class="round" id="mute" aria-label="Toggle sound"><svg><use href="#sound"/></svg></button><button class="round" id="screen" aria-label="Fullscreen"><svg><use href="#full"/></svg></button><button class="round" id="stop" aria-label="Pause"><svg><use href="#pause"/></svg></button></nav>
 <section id="hud">
-<header><div class="meter"><div>Pressure <span id="pv"></span></div><i><b id="pbar"></b></i></div><div id="indicator"><span id="level">▲ L</span><strong id="clock">1:00</strong></div><div class="meter"><div>Suspicion <span id="sv"></span></div><i><b id="sbar"></b></i></div></header>
-<div id="points"></div><div id="breeze"></div><div id="tip"></div><div id="feedback"></div>
+<header><div class="meter"><div>Pressure <span id="pv"></span></div><i><b id="pbar"></b></i></div><div id="indicator"><span id="level">▲ L</span><strong id="clock">0:45</strong></div><div class="meter"><div>Suspicion <span id="sv"></span></div><i><b id="sbar"></b></i></div></header>
+<div id="readouts"><div id="points"></div><div id="breeze"></div><div id="tip"></div></div><div id="feedback"></div>
 <div id="actions"><button id="release" class="primary"><svg><use href="#wind"/></svg><span id="releaseLabel">RELEASE GAS</span></button><button id="cough" class="secondary"><svg><use href="#sound"/></svg><span id="coughTxt">COUGH</span></button></div>
 <button id="skip">Skip practice →</button><div id="keys">SPACE &nbsp; Hold to release gas &nbsp; • &nbsp; C &nbsp; Cough &nbsp; • &nbsp; Tap a guilty face</div>
 </section>
@@ -1199,7 +1212,8 @@ window.sfx={footstep,motor,machinery,cue,level,init,mute,fart,cough,ding,music,c
    return {ids,names:ids.map(id=>staff[id])}
  }
 })()
-</script><script>const rosterTraits={
+</script><script>const LEG_SECONDS=45,TRAVEL=LEG_SECONDS-2
+const rosterTraits={
  Jules:['The closer','Straightens his tie and hides his tell.',1,'tie',.83],
  Nina:['The observer','Notices uncovered noise faster.',.84,'stare',1.18],
  Dev:['The fall guy','Attracts false accusations.',.92,'flinch',1.13],
@@ -1246,7 +1260,7 @@ function shuffleSix(r,n=6){const a=Array.from({length:n},(_,i)=>i);for(let i=n-1
 function plan(m,perks,slots){
  m.perks=perks.slice();m.inc=-1;m.incStart=0;m.ends=0;m.shield=perks.includes(1);m.pass=perks.includes(4)
  m.nextHelp=15;m.friendly=0;m.helper=-1;m.total=0;m.hiddenCount=0
- m.schedule=slots.map((id,j)=>[11+j*24,id])
+ m.schedule=slots.map((id,j)=>[9+j*18,id])
  m.people.forEach((p,i)=>{p.trait=rosterTraits[p.name];if(i)p._tempo*=p.trait[2]})
  m.witness=1+(m.names.slice(1).includes('Nina')?.12:0)+(m.names.slice(1).includes('Hugh')?.09:0)
  if(perks.includes(6))m.coughDelay-=3
@@ -1365,7 +1379,7 @@ function officeTick(m,h){
       this._say('Tap the relieved passenger!',i,3.6);
     }
     _tick(h,held) {
-      this.time=Math.min(60,this.time+h);
+      this.time=Math.min(LEG_SECONDS,this.time+h);
       for(const field of ['_cough','_rumble','cooldown','_pulse','_blast','_reaction','_release','_pause','windowTime']){
         if(field==='windowTime'&&this.inc===1)continue;this[field]=this[field]<=h+1e-8 ? 0 : this[field]-h;
       }
@@ -1391,7 +1405,7 @@ function officeTick(m,h){
         }
       }
       this._botTimer-=h;
-      if (this._botTimer<=0 && this.inc!==1&&this.target<1&&this.time<56.2 && !this._blast) this._botTurn();
+      if (this._botTimer<=0 && this.inc!==1&&this.target<1&&this.time<LEG_SECONDS-3.8 && !this._blast) this._botTurn();
       // A slow build-up with a little acceleration in the final floors.
       this.pressure+=h*(this.inc===4?1.36:1)*(this.buildRate)*(.062+.000815*this.time+.011*Math.sin(this.time*.81));
       if(!held||this._pause||this._blast)this._releasing=false;
@@ -1453,10 +1467,10 @@ function officeTick(m,h){
     }
     _finish() {
       if(this.suspicion>=1&&this.shield){this.suspicion=.5;this.shield=false;this._say("Immunity used. Still employed!")}
-      if(this.suspicion>=1 || this.time>=60-1e-8){
+      if(this.suspicion>=1 || this.time>=LEG_SECONDS-1e-8){
         this.done=true;
         this.win=this.suspicion<1;
-        if(this.win)this.time=60;
+        if(this.win)this.time=LEG_SECONDS;
         if(this.win)this.points+=500+Math.round((1-this.suspicion)*500);this.reason=this.win ? 'You made it out!' : 'Caught red-handed';
         this.windowTime=0;this.target=-1;
         this.people.forEach((p,i)=>{ p.mood=i ? this.win?'idle':'disgust' : this.win?'relief':'shock'; p.talking=false; });
@@ -1588,6 +1602,14 @@ function layout(){
  $('gas').width=w;$('gas').height=h;first=true;let play=mode!=='home',scale=Math.min(h*(play?.42:.46),w*.271)
  let x=[.418,.113,.265,.888,.582,.738],y=[.786,.768,.716,.759,.716,.765]
  if(vertical){x=[.5,.18,.18,.82,.5,.82];y=[.817,.788,.49,.79,.48,.494];scale=Math.min(w*.54,h*.235)}
+ if(vertical&&play){
+ // Reserve room for the two HUD rows and name tags even with a tall safe area.
+ const edge=$('readouts').getBoundingClientRect().bottom-stage.getBoundingClientRect().top
+ const gap=edge+Math.min(w*.0375,h*.0238)*1.6+7
+ const offset=Math.max(0,gap-(.46*h-scale*.97))
+ scale-=offset*.46
+ for(const i of [2,4,5])y[i]+=offset*.56/h
+ }
  if(!play){
  if(vertical){x=[.5,.17,.27,.83,.5,.74];y=[.74,.698,.501,.698,.483,.501];scale=Math.min(w*.46,h*.243)}
  else{x=[.704,.538,.591,.872,.714,.813];y=[.93,.852,.7,.868,.678,.711];scale=Math.min(h*.49,w*.253)}
@@ -1785,7 +1807,7 @@ function row(n,s){return '<div class="row"><b>'+n+'</b><span>'+s+'</span></div>'
 function dayboard(d=today()){
  const ranks=read('board-'+d,[]).sort((a,b)=>b.points-a.points)
  const badges=read('badges',[])
- showDesk('Daily ride','<p>'+d+' · UTC &nbsp; / &nbsp; Floors 45–50</p><p>Same six riders and incidents for everyone. One minute. No perks.</p><label>Badge name <input id="alias" maxlength="14" value="'+alias()+'"></label><button class="action" id="dailyGo">Play daily ride →</button><h3>Friends leaderboard</h3><p>Saved on this device. Paste a friend’s daily score code to compare.</p><div class="inline"><input aria-label="Score code" id="pasteScore" placeholder="Score code"><button id="import">Add</button></div><small id="issue"></small>'+ranks.map((a,i)=>row((i+1)+'. '+a.name,a.points+' pts')).join('')+(ranks.length?'':'<p>No scores yet.</p>')+'<div class="inline"><button id="directory">Staff files</button><button id="honors">Awards · '+badges.length+'/6</button></div>')
+ showDesk('Daily ride','<p>'+d+' · UTC &nbsp; / &nbsp; Floors 45–50</p><p>Same six riders and incidents for everyone. 45 seconds. No perks.</p><label>Badge name <input id="alias" maxlength="14" value="'+alias()+'"></label><button class="action" id="dailyGo">Play daily ride →</button><h3>Friends leaderboard</h3><p>Saved on this device. Paste a friend’s daily score code to compare.</p><div class="inline"><input aria-label="Score code" id="pasteScore" placeholder="Score code"><button id="import">Add</button></div><small id="issue"></small>'+ranks.map((a,i)=>row((i+1)+'. '+a.name,a.points+' pts')).join('')+(ranks.length?'':'<p>No scores yet.</p>')+'<div class="inline"><button id="directory">Staff files</button><button id="honors">Awards · '+badges.length+'/6</button></div>')
  $('alias').onchange=e=>{put('alias',e.target.value);e.target.value=alias()}
  $('dailyGo').onclick=()=>{put('alias',$('alias').value);date=d;hard=true;desk.close();start()}
  $('import').onclick=()=>{if(!importScore($('pasteScore').value))set('issue','Use a Gaslight daily score code.')}
@@ -1917,9 +1939,9 @@ function drawStop(paths){
 // Trapezoidal velocity, with a two-second start and stop.
 let lastLevel=-1,lastSpeed=-1,arrival=0
 function positionAt(s){
- const distance=s<2?s*s/4:s>58?58-(60-s)**2/4:s-1
- const speed=Math.max(0,Math.min(1,s/2,(60-s)/2))
- return {level:s>=60?5:Math.min(4,Math.floor(distance*5/58)),speed,distance}
+ const distance=s<2?s*s/4:s>TRAVEL?TRAVEL-(LEG_SECONDS-s)**2/4:s-1
+ const speed=Math.max(0,Math.min(1,s/2,(LEG_SECONDS-s)/2))
+ return {level:s>=LEG_SECONDS?5:Math.min(4,Math.floor(distance*5/TRAVEL)),speed,distance}
 }
 function moveLift(){
  const s=match.time,{level,speed,distance}=positionAt(s)
@@ -1933,9 +1955,9 @@ function moveLift(){
  let drive=Math.round(speed*32)/32
  if(drive!==lastSpeed){sfx.motor(drive);lastSpeed=drive}
  if(reduced)return
- const phase=distance*5/58,offset=phase-Math.floor(phase)
+ const phase=distance*5/TRAVEL,offset=phase-Math.floor(phase)
  const bump=Math.sin(offset*22)*Math.exp(-offset*8)
- const load=(s<2?1:s>58?-1:0)*Math.sin(Math.PI*speed)
+ const load=(s<2?1:s>TRAVEL?-1:0)*Math.sin(Math.PI*speed)
  const shift=load*5+speed*(1.9*bump+.44*Math.sin(s*22)+.73*Math.sin(s*3.1))+(match.coverKind==='rumble'?Math.sin(t*46)*1.6:0)
  $('cabin').style.transform='translate3d('+(.7*speed*Math.sin(s*2.7))+'px,'+shift+'px,0)'
  $('passing').style.transform='translateY('+(-110+offset*430)+'%)'
@@ -2022,7 +2044,7 @@ function call(i){
   if(lesson!==3)return
   if(match.target!==i){until=t+1.5;sfx.cue('bad');set('feedback','Tap the person outlined in gold.');return}
   match.accuse(i);sfx.cue('score',2);sfx.music(false);put('original-trained','yes')
-  dialog('end','Ready to ride!','<p>That’s how you catch a bot. Correct calls remove <strong>20% suspicion</strong>. A miss adds 16%.</p><p>Stay hidden for 60 seconds. Rumbles mask sound for free. Let clouds clear between bursts.</p>','PLAY NOW',start)
+  dialog('end','Ready to ride!','<p>That’s how you catch a bot. Correct calls remove <strong>20% suspicion</strong>. A miss adds 16%.</p><p>Stay hidden for 45 seconds. Rumbles mask sound for free. Let clouds clear between bursts.</p>','PLAY NOW',start)
  }else{match.accuse(i);slow=0}
 }
 function coach(dt){
@@ -2080,8 +2102,8 @@ function events(){
 }
 function set(id,text){if($(id).textContent!==text)$(id).textContent=text}
 function hud(){
- let m=match,a=Math.ceil(60-m.time)
- set('clock',a===60?'1:00':'0:'+String(a).padStart(2,'0'))
+ let m=match,a=Math.ceil(LEG_SECONDS-m.time)
+ set('clock','0:'+String(a).padStart(2,'0'))
  for(let [x,v] of [['p',m.pressure],['s',m.suspicion]]){
  $(x+'bar').style.width=v*100+'%';set(x+'v',Math.round(v*100)+'%')
  }
