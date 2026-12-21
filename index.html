@@ -471,6 +471,24 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 #stage[data-mode=stopover] #landing{bottom:max(5%,env(safe-area-inset-bottom));font-size:min(3vw,2dvh)}
 }
 @media(prefers-reduced-motion:reduce){#portal .leaf{transition:none}}
+
+/* Training only. The hand passes taps through to the underlying control. */
+#stage[data-practice=yes][data-mode=game] #actions button{position:relative;overflow:visible}
+#stage[data-mode=game][data-guide=release] #actions #release,
+#stage[data-mode=game][data-guide=cough] #actions #cough,
+#stage[data-mode=game][data-guide=accuse] .tag.hint{
+ outline:3px solid #ffcf52;outline-offset:2px;box-shadow:0 0 0 6px #152b48,0 0 24px #ffbd3380;animation:none;z-index:5}
+#stage[data-mode=game][data-guide=release] #release::after,
+#stage[data-mode=game][data-guide=cough] #cough::after,
+#stage[data-mode=game][data-guide=accuse] .tag.hint::after{
+ content:"";position:absolute;pointer-events:none;left:79%;top:77%;width:clamp(28px,5.6dvh,52px);aspect-ratio:1;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23fff7df' stroke='%23162e54' stroke-width='3' stroke-linejoin='round' d='M13 29V6a4 4 0 018 0v12a4 4 0 018 1 4 4 0 017 2 4 4 0 017 3v6q0 7-5 14H19L4 28q-2-6 4-5Z'/%3E%3C/svg%3E");
+ filter:drop-shadow(1px 3px 1px #0006);transform:rotate(-23deg);animation:guideTap .84s ease-in-out infinite alternate}
+#stage[data-mode=game][data-guide=accuse] .tag.hint::before{
+ content:"";position:absolute;pointer-events:none;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:calc(var(--figure)*.48);height:calc(var(--figure)*.92);border:3px solid #ffcf52;border-radius:35%;box-shadow:0 0 0 2px #172f54,inset 0 0 15px #ffd45a66}
+#stage[data-mode=game][data-guide=accuse] .tag.hint::after{left:58%;top:calc(100% + var(--figure)*.37)}
+@keyframes guideTap{from{transform:translate(3px,4px) rotate(-23deg)}to{transform:translate(-3px,-5px) rotate(-23deg) scale(.91)}}
+@media(prefers-reduced-motion:reduce){#stage[data-practice=yes] ::after{animation:none!important}}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -1380,6 +1398,7 @@ function layout(){
  g.position.set(xx-w/2,0,z);g.scale.setScalar(height/2.45);g.rotation.y=((play||vertical?.5:.704)-x[i])*(play?.57:1.55)
  pos[i]={x:xx,y:yy,height}
  Object.assign(shadows[i].style,{left:xx+'px',top:yy+'px',width:height*.8+'px',height:height*.18+'px'})
+ tags[i].style.setProperty('--figure',height+'px')
  Object.assign(tags[i].style,{left:xx+'px',top:(yy-height*.97)+'px'})
  })
 }
@@ -1650,7 +1669,7 @@ function call(i){
  if(!i||match.target<1)return
  if(training){
   if(lesson!==3)return
-  if(match.target!==i){until=t+1.5;sfx.cue('bad');set('feedback','Look for the lean. Try again!');return}
+  if(match.target!==i){until=t+1.5;sfx.cue('bad');set('feedback','Tap the person outlined in gold.');return}
   match.accuse(i);sfx.cue('score',2);sfx.music(false);put('original-trained','yes')
   dialog('end','Ready to ride!','<p>That’s how you catch a bot. Correct calls remove <strong>20% suspicion</strong>. A miss adds 16%.</p><p>Stay hidden for 60 seconds. Rumbles mask sound for free. Let clouds clear between bursts.</p>','PLAY NOW',start)
  }else{match.accuse(i);slow=0}
@@ -1671,9 +1690,9 @@ function coach(dt){
  }
 }
 function practiceUI(){
- const notes=['Hold to fart. Let go to stop.','Now tap Cough to mask your next fart.','Hold again while the cough covers you.','Tap the passenger leaning in relief.']
+ const notes=['Press and hold the highlighted button.','Tap COUGH to cover the sound.','Hold again while the cough covers you.','Tap '+match.people[match.target]?.name+' in the gold outline.']
  const tips=['Full pressure forces a blast.','Loud farts raise suspicion.','Gas still drifts. Let it clear.','Watch for the lean.']
- set('clock',(lesson+1)+'/4');set('tip',tips[lesson]);set('feedback',t<until?"Look for the lean. Try again!":notes[lesson]);set('points','Training')
+ set('clock',(lesson+1)+'/4');set('tip',tips[lesson]);set('feedback',t<until?"Tap the person outlined in gold.":notes[lesson]);set('points','Training')
  stage.dataset.guide=['release','cough','release','accuse'][lesson]
  $('release').disabled=lesson===1||lesson===3;$('cough').disabled=lesson!==1
  set('coughTxt','COUGH')
