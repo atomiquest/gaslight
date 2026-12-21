@@ -554,6 +554,58 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
  #stage #breeze{grid-area:1/3}
  #stage #feedback{max-width:94vw;white-space:normal}
 }
+#stage #prefs{max-height:92dvh;overflow:auto}
+#stage #prefs,#stage #prefs *{touch-action:pan-y}
+#stage #panel .perk,#stage #desk .perk{border-left:5px solid var(--seal);border-radius:1px;display:block;text-align:left;white-space:normal;width:100%;line-height:1.2}
+#stage .tier0{--seal:#52617a}
+#stage .tier1{--seal:#00675e}
+#stage .tier2{--seal:#983624;background:#f9e9c2}
+#stage .perk .rankmark{display:inline-block;float:right;letter-spacing:.04em;font: bold .68em/1.1 'Courier New',monospace;text-transform:uppercase;border:1px solid;padding:.21em .33em;color:var(--seal);margin-left:.45em}
+#stage .perk .seal{width:1.16em;height:1.16em;vertical-align:-.22em;stroke:var(--seal);stroke-width:2;fill:none;margin-right:.45em}
+#stage .perk:hover .rankmark,#stage .perk[aria-pressed=true] .rankmark{color:#ffe59b}
+#stage .perk:hover .seal,#stage .perk[aria-pressed=true] .seal{stroke:#ffe59b}
+#stage #desk .perk{margin:8px 0;padding:13px;font-size:16px}
+#stage #desk .perk b{display:inline;height:auto;background:none}
+#stage #desk .perk small{display:block;color:inherit;font:14px/1.24 'Courier New',monospace;margin-top:.32em}
+#stage #desk .perk[aria-pressed=true]{background:#162e54;color:#fff4dc;border-color:#c09442}
+#stage #desk .perk:disabled{opacity:.55}
+#stage #desk #testRide{position:sticky;bottom:0;box-shadow:0 6px 0 6px #f4efe2}
+#stage #desk #testRide:disabled{background:#384a61}
+#stage #actions #nuke{background:#ffcf61;color:#372416;width:7em}
+#stage #actions #nuke[hidden]{display:none}
+#stage .vented{position:absolute;pointer-events:none;left:25%;width:50%;height:44%;bottom:16%;background:radial-gradient(ellipse,#ecf885aa,transparent 70%)}
+@media(orientation:portrait){
+ #stage[data-armed=yes] #actions{width:96%;gap:1.4vw}
+ #stage[data-armed=yes] #actions button{height:14vw;font-size:3.55vw;padding:0}
+ #stage[data-armed=yes] #actions #release{width:35vw}
+ #stage[data-armed=yes] #actions #nuke{width:26vw}
+ #stage[data-armed=yes] #actions #cough{width:31vw}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #stage #panel .perk small{display:block;margin-left:0}
+ #stage #desk #catalog{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #stage #desk #catalog .perk{margin:0;font-size:14px}
+ #stage #desk .perk .rankmark{float:none;display:block;width:max-content;margin:0 0 5px}
+}
+#stage #desk h2{color:#162e54}
+#stage #desk[open]:has(#catalog){display:flex;flex-direction:column;overflow:hidden;height:min(90dvh,820px);padding:clamp(12px,2.4vw,25px)}
+#stage #desk #catalog{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:0 6px 0 0;scrollbar-width:thin}
+#stage #desk #testRide{position:static;flex:0 0 46px;opacity:1;box-shadow:none}
+#stage #desk .perk[aria-pressed=true] .rankmark::before{content:'✓ '}
+#stage #desk .perk:disabled{opacity:.64;color:var(--fg);background:var(--base)}
+#stage #desk .perk:disabled .rankmark{color:var(--seal)}
+#stage #desk .perk:disabled .seal{stroke:var(--seal)}
+@media(orientation:portrait){#stage[data-armed=yes] #actions{width:100%}}
+@media(max-height:520px){
+ #stage #desk:has(#catalog) h2{display:none}
+ #stage #desk:has(#catalog) .topline{font-size:28px;padding-bottom:4px}
+ #stage #desk:has(#catalog) p{font-size:13px;margin:6px 0}
+ #stage #desk #catalog .perk{padding:7px}
+ #stage #desk #catalog small{font-size:12px}
+ #stage #desk:has(#catalog) #testRide{margin-top:5px}
+}
+#stage #desk #catalog{grid-auto-rows:max-content;align-content:start}
+#stage #desk #catalog .perk{flex:none;height:auto;min-height:max-content;overflow:visible}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -572,7 +624,7 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 <button id="gear" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="16" cy="16" r="5"/><path d="M13 2h6l1 4 3 1 4-1 3 5-3 3v4l3 3-3 5-4-1-3 1-1 4h-6l-1-4-3-1-4 1-3-5 3-3v-4l-3-3 3-5 4 1 3-1Z"/></svg></button>
 <dialog id="prefs" aria-label="Settings"><section><h2>Settings<span>.</span></h2>
 <button id="effects">Sound<span></span></button><button id="ambience">Music<span></span></button>
-<button id="dismiss">Done</button></section></dialog>
+<button id="files">Perk files<span>↗</span></button><button id="dismiss">Done</button></section></dialog>
 <div id="poster"><h1 class="memo">Gaslight<span>.</span></h1>
 <p id="tagline">Six strangers. Fifty floors.<br>One guilty conscience.</p>
 <div class="start"><div id="route"></div><button class="primary" id="play"><span id="playText">Play</span><svg viewBox="0 0 32 32" width="32" height="32"><path d="M5 16H26M16 6L26 16L16 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><div id="personal"></div></div></div>
@@ -581,7 +633,7 @@ body #stage #home{background:linear-gradient(var(--base) 0% 21%,transparent 21% 
 <section id="hud">
 <header><div class="meter"><div>Pressure <span id="pv"></span></div><i><b id="pbar"></b></i></div><div id="indicator"><span id="level">▲ L</span><strong id="clock">0:45</strong></div><div class="meter"><div>Suspicion <span id="sv"></span></div><i><b id="sbar"></b></i></div></header>
 <div id="readouts"><div id="points"></div><div id="breeze"></div><div id="tip"></div></div><div id="feedback"></div>
-<div id="actions"><button id="release" class="primary"><svg><use href="#wind"/></svg><span id="releaseLabel">RELEASE GAS</span></button><button id="cough" class="secondary"><svg><use href="#sound"/></svg><span id="coughTxt">COUGH</span></button></div>
+<div id="actions"><button id="release" class="primary"><svg><use href="#wind"/></svg><span id="releaseLabel">RELEASE GAS</span></button><button id="nuke" hidden>NUCLEAR</button><button id="cough" class="secondary"><svg><use href="#sound"/></svg><span id="coughTxt">COUGH</span></button></div>
 <button id="skip">Skip practice →</button><div id="keys">SPACE &nbsp; Hold to release gas &nbsp; • &nbsp; C &nbsp; Cough &nbsp; • &nbsp; Tap a guilty face</div>
 </section>
 <div id="doors"><div></div><div></div></div><div id="modal" hidden><article id="panel"></article></div>
@@ -1168,7 +1220,12 @@ function footstep(){
  }
  play(tap,.109,noise()*.36);tone(88+R()*16,.06,.142)
 }
-window.sfx={footstep,motor,machinery,cue,level,init,mute,fart,cough,ding,music,click,win,rumble};
+function perk(n){
+ if(muted||!init())return
+ const notes=[[988,740,494],[130,65,48],[523,784,1047,1319],[294,440,587],[392,349,196],[660,880,660],[440,554,659],[165,330,988,1319]][n-11]||[330,440+n*21]
+ notes.forEach((f,i)=>tone(f,n===12?.145:.062,n===12?.48:.23,ctx.currentTime+i*(n===16?.046:.08),master,n===12||n===18?'triangle':'sine'))
+}
+window.sfx={perk,footstep,motor,machinery,cue,level,init,mute,fart,cough,ding,music,click,win,rumble};
 })();
 </script><script>(()=>{
  const staff=['Jules','Nina','Dev','Ray','Finn','Gus','Hugh','Cole','Omar','Theo','Alex','Max','Chen','Miles','Ivan','Raj','Viktor']
@@ -1245,6 +1302,61 @@ const benefits=[
  ['Fresh Start','Begin each leg with just 20% pressure.'],
  ['Heavy Machinery','Rumbles cover you for one extra second.']
 ]
+benefits.push(
+ ['Stealth','The first 0.4s of each release is silent. Smell still travels.'],
+ ['Nuclear','Tap NUCLEAR to empty the meter in one noisy cloud. Once per leg.'],
+ ["Poseidon’s Kiss",'At full pressure, silently vent 50% instead of bursting. Once per leg.'],
+ ['The Khaki Test','Nearby coworkers add 40% less suspicion from smell.'],
+ ['Dutch Oven','Trap your gas until the doors open. Noise still counts.'],
+ ['The Last Shake','Let go to drain another 15% of the meter.'],
+ ['Optimal Position','Lean away from coworkers to cut noise suspicion by 25%.'],
+ ['Peer Reviewed','Your first wrong call each leg counts as correct, points included.']
+)
+const grade=n=>n>=11?2:[1,2,4,5,8].includes(n)?1:0
+const tiers=['Common','Rare','Legendary']
+function offer(owned,floor,rng=Math.random){
+ const bags=[[],[],[]],out=[]
+ for(const n of shuffleSix(rng,benefits.length))if(!owned.includes(n))bags[grade(n)].push(n)
+ // One research slot at most. Keep earlier IDs stable for existing saves.
+ if(bags[2].length&&([5,15,30,45].includes(floor)||rng()<.35))out.push(bags[2].pop())
+ while(out.length<3){
+  let k=rng()<.36?1:0
+  if(!bags[k].length)k=1-k
+  if(!bags[k].length)k=2
+  if(!bags[k].length)break
+  out.push(bags[k].pop())
+ }
+ return shuffleSix(rng,out.length).map(i=>out[i])
+}
+function proc(m,id){
+ if(!m.fx)return
+ if(m.time-(m.fx[id]??-10)<.48)return
+ m.fx[id]=m.time;m._emit('benefit',0,0,id)
+}
+function nuclear(m){
+ if(!m.armed||m.done||m.pressure<.01)return
+ m.armed=false;m.pressure=0;m._blast=.84;m._pause=.9;m._releasing=false;m.noise=1;m.total++;m.heldTime=0
+ if(m.cover)m.hiddenCount++
+ else m.suspicion=Math.min(1,m.suspicion+.36*m.mult*(m.perks.includes(17)?.75:1))
+ proc(m,12);m._emit('fart',0,1.58,1,'nuclear');m._finish()
+}
+function cloud(m,air,e){
+ if(!e.i&&m.perks?.includes(15)){
+  m.trapped+=e.intensity*e.duration
+  if(m.trapped>0&&m.fx[15]===undefined)proc(m,15)
+  return
+ }
+ air.release(e.intensity,e.duration,e.i)
+ if(e.text==='nuclear')for(let j=0;j<4;j++)air.release(1,1,0)
+}
+function exposure(m,scent){
+ if(scent>0&&m.perks.includes(14)){
+  if(m.time-(m.fx[14]??-9)>4)proc(m,14)
+  return scent*.60
+ }
+ return scent
+}
+
 const incidents=[
  ['CEO on board','Double noise penalties',9],
  ['Power outage','Five seconds of darkness',5],
@@ -1258,7 +1370,7 @@ function today(){return new Date().toISOString().slice(0,10)}
 function dailyR(date){return seedR(Number(date.replaceAll('-',''))^5497231)}
 function shuffleSix(r,n=6){const a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function plan(m,perks,slots){
- m.perks=perks.slice();m.inc=-1;m.incStart=0;m.ends=0;m.shield=perks.includes(1);m.pass=perks.includes(4)
+ m.fx={};m.trapped=0;m.mult=1;m.armed=perks.includes(12);m.rescue=perks.includes(13);m.review=perks.includes(18);m.perks=perks.slice();m.inc=-1;m.incStart=0;m.ends=0;m.shield=perks.includes(1);m.pass=perks.includes(4)
  m.nextHelp=15;m.friendly=0;m.helper=-1;m.total=0;m.hiddenCount=0
  m.schedule=slots.map((id,j)=>[9+j*18,id])
  m.people.forEach((p,i)=>{p.trait=rosterTraits[p.name];if(i)p._tempo*=p.trait[2]})
@@ -1343,7 +1455,8 @@ function officeTick(m,h){
     }
     accuse(i) {
       if (this.done || this.target<1 || !Number.isInteger(i) || i<1 || i>5) return null;
-      const right = i===this.target;
+      let right=i===this.target
+      if(!right&&this.review){this.review=false;right=true;proc(this,18)}
       this._focus=i;
       this._reaction=1.5;
       this.people[i].suspicion=right ? .95 : .18;
@@ -1408,30 +1521,47 @@ function officeTick(m,h){
       if (this._botTimer<=0 && this.inc!==1&&this.target<1&&this.time<LEG_SECONDS-3.8 && !this._blast) this._botTurn();
       // A slow build-up with a little acceleration in the final floors.
       this.pressure+=h*(this.inc===4?1.36:1)*(this.buildRate)*(.062+.000815*this.time+.011*Math.sin(this.time*.81));
+      const has=n=>this.perks?.includes(n)
+      if(!held&&this._releasing&&has(16)&&this.pressure>0){
+        const tail=Math.min(.15,this.pressure);this.pressure-=tail
+        this._emit('mist',0,tail*2,.24);proc(this,16)
+      }
       if(!held||this._pause||this._blast)this._releasing=false;
       if(!held) {
         this._breath+=h;
         if(this._breath>.20)this.heldTime=0;
       }
       if(held && !this._blast && !this._pause) {
-        if(this.total!=null&&!this._releasing){this.total++;this.concealed=!!this.cover;if(this.concealed)this.hiddenCount++}
-        if(this.concealed&&!this.cover){this.hiddenCount--;this.concealed=false}
+        if(!this._releasing){
+          this.burstTime=0
+          if(has(11))proc(this,11)
+          if(has(17))proc(this,17)
+        }
+        this.burstTime+=h
+        const quiet=has(11)&&this.burstTime<=.400001
+        const penalty=(this.mult||1)*(has(17)?.75:1)
+        if(this.total!=null&&!this._releasing){this.total++;this.concealed=!!this.cover||quiet;if(this.concealed)this.hiddenCount++}
+        if(this.concealed&&!this.cover&&!quiet){this.hiddenCount--;this.concealed=false}
         this._releasing=true;this._breath=0;
         this.heldTime+=h;
         const loud=(this.perks?.includes(2)?.7:1)*unit(.14+.34*this.pressure+.74*unit((this.heldTime-.55)/1.25));
         let was=this.pressure
         this.pressure=unit(this.pressure-h*(.303+.14*loud));
         if(this.cover){this.covered+=was-this.pressure;this.points+=140*(was-this.pressure)}
-        this.noise=loud;
+        this.noise=quiet?0:loud;
+        if(quiet&&this.burstTime===h)this._emit('mist',0,.33,loud)
         this._release=.21;
-        if(!this._pulse){
+        if(!quiet&&!this._pulse){
           const duration=.17+.28*loud;
           this._pulse=duration+.045;
           this._emit('fart',0,duration,loud);
-          if(!this.cover) this.suspicion+=(this.mult||1)*(.017+.022*loud);
+          if(!this.cover&&!quiet) this.suspicion+=penalty*(.017+.022*loud);
         }
-        if(!this.cover)this.suspicion+=h*(this.mult||1)*(.018+.37*loud*loud);
+        if(!this.cover&&!quiet)this.suspicion+=h*penalty*(.018+.37*loud*loud);
         if(this.pressure===0) this._pause=.95;
+       } else if(this.pressure>=1&&this.rescue){
+        this.rescue=false;this.pressure=.50;this.total++;this.hiddenCount++;this._release=.36;this.noise=0
+        proc(this,13);this._emit('mist',0,.55,.44)
       } else if(this.pressure>=1) {
         if(this.total!=null)this.total++;this.blasts++;this.chain=0;
         this.pressure=.30;
@@ -1730,16 +1860,16 @@ function startLeg(){
  const rng=hard?dailyR(date):Math.random
  if(hard){roster=officeDraw([],rng);assign()}
  match=new Match(rng,false,roster.names,hard?5:chapter)
- plan(match,hard?[]:perks,shuffleSix(rng).slice(0,2));notice=-1
+ plan(match,trial||(hard?[]:perks),shuffleSix(rng).slice(0,2));notice=-1
 }
 function perksMenu(done){
- const pool=shuffleSix(Math.random,benefits.length).filter(n=>!perks.includes(n)).slice(0,3)
+ const pool=offer(perks,baseFloor())
  if(!pool.length){done();return}
  setMode('benefit');sfx.music(false)
- $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>FLOOR '+baseFloor()+'</em></div><div class="subject">EMPLOYEE BENEFITS</div><h2>Pick a perk</h2><p>Yours until the penthouse.</p>'+pool.map(n=>'<button class="perk" data-p="'+n+'"><b>'+benefits[n][0]+'</b><small>'+benefits[n][1]+'</small></button>').join('')
+ $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>FLOOR '+baseFloor()+'</em></div><div class="subject">EMPLOYEE BENEFITS</div><h2>Pick a perk</h2><p>Yours until the penthouse.</p>'+pool.map(n=>cardHTML(n)).join('')
  $('panel').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
   if(mode!=='benefit')return
-  perks.push(+b.dataset.p);put('benefits',JSON.stringify(perks));put('pending','0');sfx.ding();done()
+  perks.push(+b.dataset.p);put('benefits',JSON.stringify(perks));put('pending','0');sfx.perk(+b.dataset.p);done()
  })
 }
 function animateOffice(i,st,g){
@@ -1767,6 +1897,14 @@ function animateOffice(i,st,g){
  g.position.x=b.x-w/2+b.slide
  shadows[i].style.left=tags[i].style.left=b.x+b.slide+'px'
  if(bit)st={...st,bit,tie:bit==='tie'?1:0,look:bit==='left'?-1:bit==='right'||bit==='press'?1:bit==='stare'?0:st.look,attend:1,shrug:bit==='flinch'?1:0,mood:bit==='flinch'?'shock':bit==='nose'?'disgust':bit==='press'?'panic':bit==='tie'?'idle':'suspect'}
+ if(!i&&m.fx&&!reduced){
+  let lean=m.perks.includes(17)&&m._releasing?-air.flow*.16:0
+  const age=id=>u-(m.fx[id]??-20)
+  if(age(16)<.52)lean+=Math.sin(age(16)*28)*.14*(1-age(16)/.52)
+  if(age(12)<.8)lean-=.21*Math.sin(age(12)*3.93)
+  if(age(13)<.7)lean+=.12*Math.sin(age(13)*9)
+  return {...st,sway:sway+lean,look:lean?Math.sign(lean):st.look}
+ }
  return {...st,sway:sway-avoid*.047}
 }
 function notices(m){
@@ -1795,6 +1933,69 @@ function award(m,r){
  f.forEach((v,i)=>{if(v&&!a.includes(i)){a.push(i);fresh.push(awards[i][0])}})
  put('badges',JSON.stringify(a));return fresh
 }
+let trial=null
+function cardHTML(n){
+ const seals=['M5 12Q12 4 19 12Q12 20 5 12M4 20L20 4','M12 2L5 14H11L9 22L20 9H13L16 2Z','M2 12Q5 7 9 12T16 12T23 12M2 18Q5 13 9 18T16 18T23 18M12 3V8','M4 4H20V11Q20 18 12 22Q4 18 4 11ZM8 11L11 14L16 8','M2 9H22M5 9V19H19V9M5 6H19M10 3H14','M5 6L2 12L5 18M19 6L22 12L19 18M12 5V19M9 16L12 19L15 16','M3 19H21M6 17L16 3M11 16Q12 12 17 12','M4 12L9 17L20 6M4 6V3H20M20 13V21H4V17']
+ return '<button class="perk tier'+grade(n)+'" data-p="'+n+'"><span class="rankmark">'+tiers[grade(n)]+'</span>'+(n>=11?'<svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><path d="'+seals[n-11]+'"/></svg>':'')+'<b>'+benefits[n][0]+'</b><small>'+benefits[n][1]+'</small></button>'
+}
+function files(){
+ const ids=benefits.map((_,n)=>n).sort((a,b)=>grade(b)-grade(a))
+ showDesk('Perk files','<p>Try up to three perks for 45 seconds. Your progress stays untouched.</p><div id="catalog">'+ids.map(cardHTML).join('')+'</div><button id="testRide" class="action" disabled>Select perks to try</button>')
+ const sel=new Set(),buttons=desk.querySelectorAll('[data-p]')
+ function update(){
+  for(const b of buttons){const on=sel.has(+b.dataset.p);b.setAttribute('aria-pressed',String(on));b.disabled=!on&&sel.size>=3}
+  $('testRide').disabled=!sel.size
+  set('testRide',sel.size?'Start trial  ·  '+sel.size+' / 3  →':'Select perks to try')
+ }
+ buttons.forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.p
+  if(sel.has(n))sel.delete(n);else if(sel.size<3){sel.add(n);beginSound();sfx.perk(n)}
+  update()
+ })
+ update()
+ $('testRide').onclick=()=>{if(!sel.size||entering)return;trial=[...sel];hard=false;desk.close();run(false)}
+}
+$('files').onclick=()=>{$('prefs').close();files()}
+function fireNuke(){
+ if(mode==='game'&&!entering&&!training&&match.armed){held=queued=false;nuclear(match);hud()}
+}
+$('nuke').onclick=fireNuke
+function ventStored(){
+ if(!match.trapped)return
+ match.trapped=0
+ if(reduced)return
+ const b=document.createElement('div');b.className='vented';stage.append(b)
+ b.animate([{opacity:0,transform:'scale(.3)'},{opacity:.84,offset:.36},{opacity:0,transform:'translateY(-42%) scale(1.6)'}],{duration:1480}).onfinish=()=>b.remove()
+}
+function drawFX(){
+ if(!match.fx||training)return
+ const p=pos[0],r=p.height*.31,ctx=ink
+ ctx.save();ctx.translate(p.x+(p.slide||0),p.y-p.height*.45)
+ ctx.lineWidth=Math.max(2,r*.05);ctx.lineCap='round';ctx.lineJoin='round'
+ function line(...pts){ctx.beginPath();for(let i=0;i<pts.length;i+=2)ctx.lineTo(pts[i]*r,pts[i+1]*r);ctx.stroke()}
+ function oval(x,y,a,b){ctx.beginPath();ctx.ellipse(x*r,y*r,a*r,b*r,0,0,Math.PI*2);ctx.stroke()}
+ for(const [key,ts] of Object.entries(match.fx)){
+  const id=+key,u=(match.time-ts)/(id===12?1.18:.82)
+  if(u>=1)continue
+  ctx.save();ctx.globalAlpha=reduced?.7:Math.min(1,(1-u)*2)
+  ctx.strokeStyle=['#aee7ee','#ffba49','#99eafa','#fff1c1','#e0ee8a','#f7d67a','#f7e3bd','#f9f2d8'][id-11]
+  ctx.shadowColor='#43200e';ctx.shadowBlur=3
+  const v=reduced?.5:u
+  switch(id){
+   case 11:for(let a of [-1,1])for(let j=0;j<3;j++){let y=j*.38-v;line(a*.52,y,a*(.82+.5*v),y-.07)}break
+   case 12:for(let j=0;j<3;j++){let k=Math.max(.04,v*2.7-j*.35);oval(0,.35,k,k*.65)}break
+   case 13:for(let i=-4;i<=4;i++)oval(i*v*.42,.66-v*(2.5-Math.abs(i)*.27)+v*v,.048,.095);oval(0,.64,v*1.6+.1,.12);break
+   case 14:ctx.translate(0,r*(.3-v*.45));line(-.86,-.72,.86,-.72,.75,.32,0,.92,-.75,.32,-.86,-.72);break
+   case 15:oval(0,.55,.72,.18);oval(0,v*.83-.43,.72,.18);line(-.62,.55,-.62,.99,.62,.99,.62,.55);break
+   case 16:for(let a of [-1,1]){let dx=.77+v*.49;line(a*dx,-.1,a*(dx-.15),.19,a*(dx+.06),.21,a*(dx-.13),.5)}break
+   case 17:ctx.rotate(-.27*air.flow*v);line(-1,.93,1,.93,1-.28*air.flow,.73);line(-.8,.93,.8,.33);break
+   case 18:ctx.rotate(-.14);ctx.scale(1.5-.5*Math.min(1,v*5),1.5-.5*Math.min(1,v*5));ctx.fillStyle='#952b21';ctx.fillRect(-r,-.32*r,2*r,.64*r);ctx.fillStyle='#fff9dc';ctx.font='bold '+r*.33+'px monospace';ctx.textAlign='center';ctx.fillText('APPROVED',0,.11*r);break
+  }
+  ctx.restore()
+ }
+ ctx.restore()
+}
+
 const desk=$('desk')
 function showDesk(title,html){
  desk.innerHTML='<div class="topline"><b>Gaslight<span>.</span></b><button id="closeDesk" aria-label="Close">×</button></div><h2>'+title+'</h2>'+html
@@ -1867,7 +2068,7 @@ function clearActors(){
  for(const g of cast){trimActor(g,false);g.visible=true;g.rotation.z=0;g.position.y=0}
  shadows.forEach(e=>{e.hidden=false;e.style.clipPath=''})
 }
-function stopAtOffice(){
+function stopAtOffice(){ventStored()
  const pickup=officeStop(roster,ages)
  const fresh=award(match,sumStats(match))
  totals=sumStats(match);put('stats',JSON.stringify(totals));put('pending','1')
@@ -1978,7 +2179,7 @@ function reveal(dt){
   if(!reduced)sfx.cue('door')
  }
  if(arrival>1.16&&stage.dataset.arrival==='closed'){
-  stage.dataset.arrival='open';sfx.machinery('open')
+  stage.dataset.arrival='open';ventStored();sfx.machinery('open')
  }
  if(arrival>4.5)end()
 }
@@ -2003,9 +2204,9 @@ function run(trainingMode){
  setMode('game');last=performance.now();hud()
  })
 }
-function practice(){hard=false;run(true)}
+function practice(){trial=null;hard=false;run(true)}
 function start(){if(!hard&&chapter>1&&get('pending','0')==='1'){training=false;perksMenu(()=>run(false))}else run(false)}
-function home(){if(mode==='end'&&!hard&&!training&&match.win)chapter=chapter===10?1:chapter+1;sfx.music(false);training=false;reset();hard=false;setMode('home');lobby=new LobbyScene();updatePoster();lobbyMusic()}
+function home(){if(trial){trial=null;match.win=false}if(mode==='end'&&!hard&&!training&&match.win)chapter=chapter===10?1:chapter+1;sfx.music(false);training=false;reset();hard=false;setMode('home');lobby=new LobbyScene();updatePoster();lobbyMusic()}
 function dialog(m,title,body,action,cb,other='Back to lobby'){
  setMode(m)
  $('panel').innerHTML='<div class="letterhead"><span>Gaslight<span>.</span></span><em>'+(m==='pause'?'ON HOLD':training?'TRAINED':match.win?'CLEARED':'FLAGGED')+'</em></div><div class="subject">HR  /  '+(training?'STAFF TRAINING':m==='pause'?'RIDE IN PROGRESS':'INCIDENT REPORT')+'</div><h2>'+title+'</h2>'+body+'<button class="primary" id="ok">'+action+'</button><button id="back">'+other+'</button>'
@@ -2014,7 +2215,7 @@ function dialog(m,title,body,action,cb,other='Back to lobby'){
 function pause(){
  if(mode!=='game'||entering)return
  sfx.music(false)
- dialog('pause','Ride paused',(hard?'<p>Daily ride · '+date+'</p>':!training&&perks.length?'<p>Perks · '+perks.map(i=>benefits[i][0]).join(' / ')+'</p>':'')+'<p>Hold RELEASE GAS for short bursts. Let go to stop. Use coughs or rumbles to cover noise. Wait for gas to clear.</p><p>Tap the passenger leaning in relief for points and less suspicion.</p><div class="mix"><button id="music"></button><button id="restart">Restart</button><button id="how">Practice</button></div>','RESUME',resume)
+ dialog('pause','Ride paused',(trial?'<p>Trial · '+trial.map(i=>benefits[i][0]).join(' / ')+'</p>':hard?'<p>Daily ride · '+date+'</p>':!training&&perks.length?'<p>Perks · '+perks.map(i=>benefits[i][0]).join(' / ')+'</p>':'')+'<p>Hold RELEASE GAS for short bursts. Let go to stop. Use coughs or rumbles to cover noise. Wait for gas to clear.</p><p>Tap the passenger leaning in relief for points and less suspicion.</p><div class="mix"><button id="music"></button><button id="restart">Restart</button><button id="how">Practice</button></div>','RESUME',resume)
  const refresh=()=>$('music').textContent='Music '+(gameMusic?'on':'off')
  refresh();$('music').onclick=()=>{gameMusic=!gameMusic;put('music',gameMusic?'1':'0');refresh();sfx.click()}
  $('restart').onclick=()=>run(training);$('how').onclick=practice
@@ -2025,9 +2226,10 @@ function nextRide(){
  start()
 }
 function end(){
+ if(trial){if(match.win)ventStored();sfx.music(false);dialog('end',match.win?'Trial complete':'Busted!','<p>'+trial.map(i=>benefits[i][0]).join(' / ')+'</p><p>Trial scores and progress are not saved.</p>','Try other perks',()=>{home();files()});return}
  let m=match;sfx.music(false);sfx.win(m.win)
  let mark=m.win&&m.suspicion<.25?'Nobody noticed!':m.win?'Got away with it!':'Busted!'
- let pts=Math.round(m.points)+(hard?0:bank),key=hard?'daily-'+date:'classic-score',record=pts>Number(get(key,0))
+ let pts=Math.round(m.points)+(hard||trial?0:bank),key=hard?'daily-'+date:'classic-score',record=pts>Number(get(key,0))
  if(record)put(key,pts)
  const stats=sumStats(m),fresh=award(m,stats)
  if(hard)recordScore(date,alias(),pts,true)
@@ -2089,11 +2291,14 @@ function airFrame(){
   color.addColorStop(0,'rgba(233,255,124,'+alpha+')');color.addColorStop(.52,'rgba(166,230,75,'+alpha*.72+')');color.addColorStop(1,'rgba(121,195,47,0)')
   ink.fillStyle=color;ink.fillRect(x-size,y-size,size*2,size*2)
  }
+ drawFX()
 }
 function events(){
  for(let e of match.events.splice(0)){
  const pan=pos[e.i].x/w*1.8-.9
- if(e.type==='notice'){if(e.intensity===5)sfx.machinery('brake');else sfx.click()}else if(e.type==='fart'){sfx.fart(e.intensity,e.duration,pan);air.release(e.intensity,e.duration,e.i);if(!e.i){if(e.intensity>.9)shove=.3}else slow=1.15}
+ if(e.type==='benefit'){if(e.intensity!==11&&e.intensity!==13)sfx.perk(e.intensity)}
+ else if(e.type==='mist')cloud(match,air,e)
+ else if(e.type==='notice'){if(e.intensity===5)sfx.machinery('brake');else sfx.click()}else if(e.type==='fart'){sfx.fart(e.intensity,e.duration,pan);cloud(match,air,e);if(!e.i){if(e.intensity>.9)shove=.3}else slow=1.15}
  else if(e.type==='message'){expires=match.time+e.duration;$('feedback').textContent=e.text}
  else if(e.type==='cough')sfx.cough(pan)
  else if(e.type==='rumble')sfx.rumble(e.duration)
@@ -2102,6 +2307,8 @@ function events(){
 }
 function set(id,text){if($(id).textContent!==text)$(id).textContent=text}
 function hud(){
+ const armed=!!match.armed&&!training
+ $('nuke').hidden=!armed;stage.dataset.armed=armed?'yes':'no'
  let m=match,a=Math.ceil(LEG_SECONDS-m.time)
  set('clock','0:'+String(a).padStart(2,'0'))
  for(let [x,v] of [['p',m.pressure],['s',m.suspicion]]){
@@ -2113,12 +2320,12 @@ function hud(){
  $('release').style.setProperty('--remaining',Math.round(m.pressure*100)+'%');stage.dataset.pressure=m.pressure>.8?'yes':'no'
  stage.dataset.risk=air.risk>.18?'yes':'no'
  stage.dataset.slow=slow>0?'yes':'no'
- stage.dataset.hunt=m.target>0?'yes':'no';set('points',(Math.round(m.points)+(hard?0:bank))+' pts'+(m.chain>1?'  ×'+m.chain:''))
+ stage.dataset.hunt=m.target>0?'yes':'no';set('points',(Math.round(m.points)+(hard||trial?0:bank))+' pts'+(m.chain>1?'  ×'+m.chain:''))
  set('breeze',air.risk>.18?m.people[air.near].name+' smells it!':(air.flow<0?'← Airflow':'Airflow →'))
  $('tip').style.setProperty('--remaining',Math.min(100,m.cover/(m.coverKind==='cough'?1.6:m.rumbleSpan)*100)+'%')
  $('cough').style.setProperty('--progress',100-100*m.cooldown/m.coughDelay+'%')
  $('tip').classList.toggle('safe',safe)
- set('tip',safe?(m.coverKind==='rumble'?'Rumble':'Cough')+'! Sound covered • '+m.cover.toFixed(1)+'s':m.time<2.8?(hard?'Daily ride':('Level '+chapter+' / 10'))+'  ·  Reach floor '+(baseFloor()+5):m.pressure>.8?'Pressure high! Let it out.':'Next rumble in '+Math.ceil(m.nextCover)+'s')
+ set('tip',safe?(m.coverKind==='rumble'?'Rumble':'Cough')+'! Sound covered • '+m.cover.toFixed(1)+'s':m.time<2.8?(trial?'Perk trial':hard?'Daily ride':('Level '+chapter+' / 10'))+'  ·  Reach floor '+(baseFloor()+5):m.pressure>.8?'Pressure high! Let it out.':'Next rumble in '+Math.ceil(m.nextCover)+'s')
  $('cough').disabled=m.cooldown>0;set('coughTxt',m.cooldown?'COUGH '+Math.ceil(m.cooldown)+'s':'COUGH')
  $('release').classList.toggle('pressed',held);set('releaseLabel',held?'RELEASING…':'RELEASE GAS')
  if(m.time>=expires)set('feedback','')
@@ -2141,7 +2348,7 @@ tags.forEach((tag,i)=>{if(i){tag.onpointerdown=()=>{if(mode==='game')call(i)}}})
 window.onkeydown=e=>{
  if(e.repeat||desk.open||$('prefs').open)return
  if(e.code==='Escape'){if(mode==='pause')resume();else if(mode==='game')pause();else if(mode==='help')home()}
- if(mode==='game'){if(e.code==='Space'){e.preventDefault();if(!entering&&!$('release').disabled)queued=held=true}if(e.code==='KeyC')cough()}
+ if(mode==='game'){if(e.code==='Space'){e.preventDefault();if(!entering&&!$('release').disabled)queued=held=true}if(e.code==='KeyC')cough();if(e.code==='KeyN')fireNuke()}
 }
 window.onkeyup=e=>{if(e.code==='Space')held=false}
 window.onblur=()=>{held=false;pause()};document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
@@ -2162,13 +2369,13 @@ function animate(now){
  let prev=match.pressure
  const vent=match.perks.includes(5)
  let scent=air.step(sim,(match.inc===2?.06:1)*(vent?2:1))*(vent?.5:1)*(match.inc===2?1.4:1)
- match.suspicion=Math.min(1,match.suspicion+scent)
+ match.suspicion=Math.min(1,match.suspicion+exposure(match,scent))
  if(match.suspicion>=1)match._finish();match.step(sim,held||queued);if(match.suspicion>0)match.ever=true;moveLift()
  if(prev<.87&&match.pressure>=.87&&match.time>=slowWarn){slow=.72;slowWarn=match.time+6;sfx.cue('warn')}
  }
  if(training)air.step(sim)
  if(!reduced)$('scene').style.transform='translateY('+((match.coverKind==='rumble'?Math.sin(t*46)*1.3:0)+shove*13*Math.sin(t*61))+'px)'
- if(sim>0)queued=false;events();hud();if(match.done){if(!match.win)end();else if(hard||chapter===10)arrive();else stopAtOffice()}
+ if(sim>0)queued=false;events();hud();if(match.done){if(trial||!match.win)end();else if(hard||chapter===10)arrive();else stopAtOffice()}
  }
  
  if(mode==='benefit'){}else if(mode==='stopover')changePassengers(0)
