@@ -796,7 +796,7 @@ window.CabinAir=class CabinAir{
   for(let i=0;i<n;i++)this.puffs.push({owner,x:ox-.12,y:oy+.05,vx:-.27-power*.45,vy:.18+.43*Math.sin(2*i+this.time),age:0,m:((.25+power)*duration)/n,s:.122,phase:i*3.8+this.time,rate:power})
  }
  step(dt,fan=1){
-  if(dt<=0)return
+  if(!(dt>0))return 0
   this.time+=dt;this.flow=Math.sin((this.time-4.1)*.38)>0?1:-1
   this.smell.fill(0)
   for(const p of this.puffs){
